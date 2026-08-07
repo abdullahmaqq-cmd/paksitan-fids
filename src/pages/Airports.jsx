@@ -342,7 +342,7 @@ export const Airports = () => {
   // --- Directory Layout with visual hierarchy (Major Hubs vs Regional list) ---
   
   // Categorize airports
-  const majorHubCodes = ['KHI', 'LHE', 'ISB'];
+  const majorHubCodes = ['KHI', 'LHR', 'ISB'];
   const majorHubs = PAKISTANI_AIRPORTS.filter(ap => majorHubCodes.includes(ap.iata));
   const regionalHubs = PAKISTANI_AIRPORTS.filter(ap => !majorHubCodes.includes(ap.iata));
 

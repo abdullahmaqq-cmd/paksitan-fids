@@ -83,14 +83,12 @@ export const AppLayout = ({ isDemoMode }) => {
         <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
           
           {/* Logo */}
-          <NavLink to="/" className="flex items-center gap-3 font-semibold text-aviation-text group select-none">
-            <div className="p-2 rounded-md bg-aviation-bg text-aviation-accent border border-aviation-border/60 group-hover:text-aviation-accentHover transition-colors duration-200 flex items-center justify-center">
-              <Plane size={16} className="transform -rotate-45" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold tracking-wide leading-none text-aviation-text">PAKISTAN FIDS</span>
-              <span className="text-[10px] uppercase tracking-wider text-aviation-muted mt-0.5">Flight Telemetry</span>
-            </div>
+          <NavLink to="/" className="flex items-center h-full select-none group py-0 my-0">
+            <img 
+              src="/logo.png" 
+              alt="Pakistan FIDS Logo" 
+              className="h-16 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] py-0 my-0" 
+            />
           </NavLink>
 
           {/* Desktop Nav */}

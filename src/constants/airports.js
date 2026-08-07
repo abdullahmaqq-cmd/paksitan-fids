@@ -15,7 +15,7 @@ export const PAKISTANI_AIRPORTS = [
     details: 'Pakistan\'s busiest airport, serving as the primary hub for Pakistan International Airlines (PIA) and various private carriers. Named after Quaid-e-Azam Muhammad Ali Jinnah.'
   },
   {
-    iata: 'LHE',
+    iata: 'LHR',
     icao: 'OPLA',
     name: 'Allama Iqbal International Airport',
     city: 'Lahore',
@@ -128,6 +128,7 @@ export const AIRPORT_SPEC_DB = {
   // Pakistani Airports
   'KHI': { city: 'Karachi', name: 'Jinnah International Airport', coords: [24.9065, 67.1608] },
   'LHE': { city: 'Lahore', name: 'Allama Iqbal International Airport', coords: [31.5216, 74.4036] },
+  'LHR': { city: 'Lahore', name: 'Allama Iqbal International Airport', coords: [31.5216, 74.4036] },
   'ISB': { city: 'Islamabad', name: 'Islamabad International Airport', coords: [33.5492, 72.8258] },
   'PEW': { city: 'Peshawar', name: 'Bacha Khan International Airport', coords: [33.9939, 71.5147] },
   'MUX': { city: 'Multan', name: 'Multan International Airport', coords: [30.2025, 71.4192] },
@@ -159,7 +160,6 @@ export const AIRPORT_SPEC_DB = {
   'BAH': { city: 'Bahrain', name: 'Bahrain International Airport', coords: [26.2708, 50.6336] },
   'DMM': { city: 'Dammam', name: 'King Fahd International Airport', coords: [26.4712, 49.7978] },
   'KWI': { city: 'Kuwait City', name: 'Kuwait International Airport', coords: [29.2244, 47.9689] },
-  'LHR': { city: 'London', name: 'London Heathrow Airport', coords: [51.4700, -0.4543] },
   'MAN': { city: 'Manchester', name: 'Manchester Airport', coords: [53.3588, -2.2749] },
   'CDG': { city: 'Paris', name: 'Charles de Gaulle Airport', coords: [49.0097, 2.5479] },
   'AMS': { city: 'Amsterdam', name: 'Amsterdam Schiphol Airport', coords: [52.3086, 4.7639] },

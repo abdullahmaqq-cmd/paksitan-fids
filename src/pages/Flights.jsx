@@ -105,7 +105,11 @@ export const Flights = () => {
         <div className="bg-amber-500/[0.04] border border-amber-500/20 text-amber-800 rounded-lg p-4 flex items-start gap-3.5 text-xs select-none">
           <AlertCircle size={18} className="text-amber-500 flex-shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-bold text-amber-900">Live Radar Feed Restricted (API Limit Reached)</p>
+            <p className="font-bold text-amber-900">
+              {queryData.apiError.toLowerCase().includes('limit') || queryData.apiError.toLowerCase().includes('quota') || queryData.apiError.toLowerCase().includes('key')
+                ? 'Live Radar Feed Restricted (API Limit Reached)'
+                : 'Live Radar Feed Offline (Network/Server Connection Issue)'}
+            </p>
             <p className="text-aviation-muted font-medium leading-relaxed select-text">
               {queryData.apiError}. The flight telemetry dashboard has automatically activated its local simulated tracking backup.
             </p>

@@ -18,7 +18,6 @@ const AIRLINES = [
 const FOREIGN_AIRPORTS = [
   { iata: 'DXB', icao: 'OMDB', name: 'Dubai International Airport', city: 'Dubai', country: 'UAE', coordinates: [25.2532, 55.3657] },
   { iata: 'DOH', icao: 'OTBD', name: 'Hamad International Airport', city: 'Doha', country: 'Qatar', coordinates: [25.2611, 51.5650] },
-  { iata: 'LHR', icao: 'EGLL', name: 'London Heathrow Airport', city: 'London', country: 'UK', coordinates: [51.4700, -0.4543] },
   { iata: 'JED', icao: 'OEJN', name: 'King Abdulaziz International Airport', city: 'Jeddah', country: 'Saudi Arabia', coordinates: [21.6796, 39.1565] },
   { iata: 'MCT', icao: 'OOMS', name: 'Muscat International Airport', city: 'Muscat', country: 'Oman', coordinates: [23.5933, 58.2814] },
   { iata: 'RUH', icao: 'OERK', name: 'King Khalid International Airport', city: 'Riyadh', country: 'Saudi Arabia', coordinates: [24.9576, 46.6988] },
@@ -29,12 +28,12 @@ const FOREIGN_AIRPORTS = [
 // times are in HH:MM format
 const BASE_FLIGHT_TEMPLATES = [
   // Domestic
-  { number: '300', airline: 'PK', origin: 'KHI', dest: 'LHE', time: '07:30', duration: 105 },
-  { number: '301', airline: 'PK', origin: 'LHE', dest: 'KHI', time: '10:15', duration: 105 },
+  { number: '300', airline: 'PK', origin: 'KHI', dest: 'LHR', time: '07:30', duration: 105 },
+  { number: '301', airline: 'PK', origin: 'LHR', dest: 'KHI', time: '10:15', duration: 105 },
   { number: '308', airline: 'PK', origin: 'KHI', dest: 'ISB', time: '09:00', duration: 120 },
   { number: '309', airline: 'PK', origin: 'ISB', dest: 'KHI', time: '12:00', duration: 120 },
-  { number: '401', airline: 'PA', origin: 'KHI', dest: 'LHE', time: '13:30', duration: 105 },
-  { number: '402', airline: 'PA', origin: 'LHE', dest: 'KHI', time: '16:00', duration: 105 },
+  { number: '401', airline: 'PA', origin: 'KHI', dest: 'LHR', time: '13:30', duration: 105 },
+  { number: '402', airline: 'PA', origin: 'LHR', dest: 'KHI', time: '16:00', duration: 105 },
   { number: '503', airline: 'ER', origin: 'KHI', dest: 'ISB', time: '15:15', duration: 120 },
   { number: '504', airline: 'ER', origin: 'ISB', dest: 'KHI', time: '18:30', duration: 120 },
   { number: '121', airline: '9P', origin: 'KHI', dest: 'PEW', time: '08:00', duration: 130 },
@@ -42,24 +41,24 @@ const BASE_FLIGHT_TEMPLATES = [
   { number: '143', airline: 'PF', origin: 'KHI', dest: 'MUX', time: '17:00', duration: 75 },
   { number: '144', airline: 'PF', origin: 'MUX', dest: 'KHI', time: '19:00', duration: 75 },
   { number: '342', airline: 'PK', origin: 'ISB', dest: 'PEW', time: '06:30', duration: 40 },
-  { number: '281', airline: 'PK', origin: 'LHE', dest: 'UET', time: '11:30', duration: 90 },
-  { number: '282', airline: 'PK', origin: 'UET', dest: 'LHE', time: '14:00', duration: 90 },
+  { number: '281', airline: 'PK', origin: 'LHR', dest: 'UET', time: '11:30', duration: 90 },
+  { number: '282', airline: 'PK', origin: 'UET', dest: 'LHR', time: '14:00', duration: 90 },
   { number: '181', airline: 'PF', origin: 'SKT', dest: 'KHI', time: '14:45', duration: 110 },
   { number: '182', airline: 'PF', origin: 'KHI', dest: 'SKT', time: '11:30', duration: 110 },
   { number: '321', airline: '9P', origin: 'LYP', dest: 'KHI', time: '20:15', duration: 100 },
   { number: '322', airline: '9P', origin: 'KHI', dest: 'LYP', time: '18:00', duration: 100 },
-
+ 
   // International Outbound
-  { number: '612', airline: 'PK', origin: 'LHE', dest: 'LHR', time: '10:00', duration: 480 },
+  { number: '612', airline: 'PK', origin: 'ISB', dest: 'LHR', time: '10:00', duration: 50 },
   { number: '213', airline: 'PK', origin: 'KHI', dest: 'DXB', time: '22:15', duration: 180 },
   { number: '233', airline: 'PK', origin: 'ISB', dest: 'JED', time: '14:00', duration: 300 },
   { number: '601', airline: 'EK', origin: 'KHI', dest: 'DXB', time: '09:30', duration: 180 },
   { number: '602', airline: 'EK', origin: 'DXB', dest: 'KHI', time: '18:10', duration: 180 },
-  { number: '622', airline: 'QR', origin: 'DOH', dest: 'LHE', time: '08:45', duration: 210 },
-  { number: '623', airline: 'QR', origin: 'LHE', dest: 'DOH', time: '13:00', duration: 210 },
+  { number: '622', airline: 'QR', origin: 'DOH', dest: 'LHR', time: '08:45', duration: 210 },
+  { number: '623', airline: 'QR', origin: 'LHR', dest: 'DOH', time: '13:00', duration: 210 },
   { number: '628', airline: 'QR', origin: 'ISB', dest: 'DOH', time: '03:40', duration: 220 },
   { number: '629', airline: 'QR', origin: 'DOH', dest: 'ISB', time: '21:10', duration: 220 },
-  { number: '241', airline: 'EY', origin: 'LHE', dest: 'DXB', time: '19:40', duration: 190 }, // actually Abu Dhabi, mapping to DXB for ease
+  { number: '241', airline: 'EY', origin: 'LHR', dest: 'DXB', time: '19:40', duration: 190 }, // actually Abu Dhabi, mapping to DXB for ease
   { number: '333', airline: 'FZ', origin: 'DXB', dest: 'PEW', time: '12:30', duration: 180 },
   { number: '334', airline: 'FZ', origin: 'PEW', dest: 'DXB', time: '16:00', duration: 180 },
   { number: '853', airline: 'SV', origin: 'JED', dest: 'MUX', time: '11:00', duration: 270 },
@@ -192,6 +191,26 @@ export const generateDemoFlights = () => {
         speed: currentSpeed,
         updated: now.toISOString(),
         is_ground: false
+      };
+    } else if (status === 'landed') {
+      const arrCoords = arrAirport.coordinates;
+      liveTrack = {
+        latitude: arrCoords[0],
+        longitude: arrCoords[1],
+        altitude: 0,
+        speed: 0,
+        updated: now.toISOString(),
+        is_ground: true
+      };
+    } else if (['scheduled', 'check_in', 'boarding', 'gate_closed'].includes(status)) {
+      const depCoords = depAirport.coordinates;
+      liveTrack = {
+        latitude: depCoords[0],
+        longitude: depCoords[1],
+        altitude: 0,
+        speed: 0,
+        updated: now.toISOString(),
+        is_ground: true
       };
     }
 

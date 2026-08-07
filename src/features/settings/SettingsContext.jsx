@@ -25,9 +25,9 @@ export const SettingsProvider = ({ children }) => {
   const [homeAirport, setHomeAirport] = useState(() => localStorage.getItem('av_home_airport') || 'KHI');
   const [favorites, setFavorites] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('av_favorites') || '["KHI", "LHE"]');
+      return JSON.parse(localStorage.getItem('av_favorites') || '["KHI", "LHR"]');
     } catch {
-      return ["KHI", "LHE"];
+      return ["KHI", "LHR"];
     }
   });
   const [recentSearches, setRecentSearches] = useState(() => {
@@ -133,7 +133,7 @@ export const SettingsProvider = ({ children }) => {
     setDensity('comfortable');
     setReduceMotion(false);
     setHomeAirport('KHI');
-    setFavorites(['KHI', 'LHE']);
+    setFavorites(['KHI', 'LHR']);
     setRecentSearches([]);
     
     // Force reload to flush cache/key states

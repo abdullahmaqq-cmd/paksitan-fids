@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, Polyline, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Polyline, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { useFlightQuery } from '../hooks/useFlightQuery';
 import { useSettings } from '../features/settings/SettingsContext';
@@ -51,6 +51,17 @@ const getGeodesicPoints = (start, end, steps = 40) => {
   return points;
 };
 
+// Helper component to auto-fit bounds on coordinate changes
+const ChangeView = ({ bounds }) => {
+  const map = useMap();
+  useEffect(() => {
+    if (bounds && bounds[0] && bounds[1]) {
+      map.fitBounds(bounds, { padding: [50, 50] });
+    }
+  }, [bounds, map]);
+  return null;
+};
+
 export const FlightDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -72,12 +83,29 @@ export const FlightDetail = () => {
     const coreFid = getCoreFlightCode(f.flight_id);
     const coreIata = getCoreFlightCode(f.flight?.iata);
     const coreSearch = getCoreFlightCode(id);
-    return (coreFid && coreFid === coreSearch) || (coreIata && coreIata === coreSearch);
+
+    // Flexible numeric matcher for flight numbers (e.g. matching "PK780" or "780" with "00780")
+    const getNumericPart = (str) => {
+      if (!str) return '';
+      const match = str.match(/\d+/);
+      return match ? parseInt(match[0], 10).toString() : '';
+    };
+
+    const numFid = getNumericPart(f.flight_id);
+    const numIata = getNumericPart(f.flight?.iata || '');
+    const numNumber = getNumericPart(f.flight?.number || '');
+    const numSearch = getNumericPart(id);
+
+    return (
+      (coreFid && coreFid === coreSearch) ||
+      (coreIata && coreIata === coreSearch) ||
+      (numSearch && (numFid === numSearch || numIata === numSearch || numNumber === numSearch))
+    );
   });
 
   // Set default coordinates if live coordinates are missing
   const depCoords = flight?.departure?.coordinates || getAirportCoords(flight?.departure?.iata, [24.9065, 67.1608]); // KHI default fallback
-  const arrCoords = flight?.arrival?.coordinates || getAirportCoords(flight?.arrival?.iata, [31.5216, 74.4036]); // LHE default fallback
+  const arrCoords = flight?.arrival?.coordinates || getAirportCoords(flight?.arrival?.iata, [31.5216, 74.4036]); // LHR default fallback
   const geodesicPath = React.useMemo(() => getGeodesicPoints(depCoords, arrCoords), [depCoords[0], depCoords[1], arrCoords[0], arrCoords[1]]);
 
   useEffect(() => {
@@ -107,6 +135,44 @@ export const FlightDetail = () => {
     (depCoords[0] + arrCoords[0]) / 2,
     (depCoords[1] + arrCoords[1]) / 2
   ];
+
+  const [timeLeft, setTimeLeft] = useState('');
+
+  useEffect(() => {
+    if (!flight) return;
+
+    const calculateTimeLeft = () => {
+      const status = flight.flight_status?.toLowerCase();
+      if (status === 'landed') {
+        return 'ARRIVED';
+      }
+      if (status === 'cancelled') {
+        return 'CANCELLED';
+      }
+
+      const arrTime = new Date(flight.arrival.estimated || flight.arrival.scheduled).getTime();
+      const now = Date.now();
+      const diff = arrTime - now;
+
+      if (diff <= 0) {
+        return 'ARRIVED';
+      }
+
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+
+      const pad = (num) => String(num).padStart(2, '0');
+      return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+    };
+
+    setTimeLeft(calculateTimeLeft());
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [flight]);
 
   if (isLoading) {
     return (
@@ -143,14 +209,14 @@ export const FlightDetail = () => {
         : 'day-map-tiles';
 
   // Custom DivIcon for start/end airports (clean circle beacons)
-  const createAirportIcon = (label) => L.divIcon({
+  const createAirportIcon = (label, city) => L.divIcon({
     html: `<div class="flex flex-col items-center select-none pointer-events-none">
       <div class="w-3 h-3 bg-aviation-bg border-2 border-aviation-accent rounded-full shadow-lg"></div>
-      <span class="mt-1 px-1 py-0.5 bg-aviation-card border border-aviation-border text-[8px] font-technical font-bold rounded">${label}</span>
+      <span class="mt-1 px-1.5 py-0.5 bg-aviation-card border border-aviation-border text-[8px] font-technical font-bold rounded whitespace-nowrap shadow-sm">${label}${city ? ` (${city})` : ''}</span>
     </div>`,
     className: 'airport-beacon-icon',
-    iconSize: [30, 30],
-    iconAnchor: [15, 6]
+    iconSize: [120, 35],
+    iconAnchor: [60, 6]
   });
 
   // Custom DivIcon for tracking plane (inline SVG)
@@ -221,7 +287,11 @@ export const FlightDetail = () => {
         <div className="bg-amber-500/[0.04] border border-amber-500/20 text-amber-800 rounded-lg p-4 flex items-start gap-3.5 text-xs select-none">
           <AlertCircle size={18} className="text-amber-500 flex-shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-bold text-amber-900">Live Radar Feed Restricted (API Limit Reached)</p>
+            <p className="font-bold text-amber-900">
+              {flightsData.apiError.toLowerCase().includes('limit') || flightsData.apiError.toLowerCase().includes('quota') || flightsData.apiError.toLowerCase().includes('key')
+                ? 'Live Radar Feed Restricted (API Limit Reached)'
+                : 'Live Radar Feed Offline (Network/Server Connection Issue)'}
+            </p>
             <p className="text-aviation-muted font-medium leading-relaxed select-text">
               {flightsData.apiError}. The flight telemetry dashboard has automatically activated its local simulated tracking backup.
             </p>
@@ -295,8 +365,8 @@ export const FlightDetail = () => {
             </div>
 
             {/* Scheduled Timings Grid */}
-            <div className="grid grid-cols-2 gap-6 border-t border-aviation-border/60 pt-6 text-xs uppercase font-sans">
-              <div className="space-y-0.5">
+            <div className="grid grid-cols-3 gap-4 items-center border-t border-aviation-border/60 pt-6 text-xs uppercase font-sans">
+              <div className="space-y-0.5 text-left">
                 <span className="block text-[10px] text-aviation-muted font-semibold tracking-wider">Scheduled Departure</span>
                 <span className="font-semibold text-sm text-aviation-text">{formatDetailTime(flight.departure.scheduled)}</span>
                 {flight.departure.delay > 0 && (
@@ -305,6 +375,15 @@ export const FlightDetail = () => {
                   </span>
                 )}
               </div>
+              
+              {/* Countdown timer capsule */}
+              <div className="flex flex-col items-center justify-center space-y-1 select-none">
+                <span className="block text-[8px] text-aviation-muted font-bold tracking-wider uppercase">Remaining</span>
+                <div className="px-2.5 py-1 bg-aviation-accent/10 border border-aviation-accent/20 rounded-full text-[10px] font-technical font-bold text-aviation-accent whitespace-nowrap shadow-sm animate-pulse">
+                  {timeLeft}
+                </div>
+              </div>
+
               <div className="text-right space-y-0.5">
                 <span className="block text-[10px] text-aviation-muted font-semibold tracking-wider">Scheduled Arrival</span>
                 <span className="font-semibold text-sm text-aviation-text">{formatDetailTime(flight.arrival.scheduled)}</span>
@@ -330,13 +409,14 @@ export const FlightDetail = () => {
               scrollWheelZoom={false}
               className="w-full h-full rounded-lg"
             >
+              <ChangeView bounds={[depCoords, arrCoords]} />
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
               />
 
               {/* Origin Beacon */}
-              <Marker position={depCoords} icon={createAirportIcon(flight.departure.iata)}>
+              <Marker position={depCoords} icon={createAirportIcon(flight.departure.iata, flight.departure.city)}>
                 <Popup>
                   <div className="text-xs font-sans">
                     <strong>{flight.departure.city}</strong><br />
@@ -346,7 +426,7 @@ export const FlightDetail = () => {
               </Marker>
 
               {/* Destination Beacon */}
-              <Marker position={arrCoords} icon={createAirportIcon(flight.arrival.iata)}>
+              <Marker position={arrCoords} icon={createAirportIcon(flight.arrival.iata, flight.arrival.city)}>
                 <Popup>
                   <div className="text-xs font-sans">
                     <strong>{flight.arrival.city}</strong><br />
@@ -363,8 +443,8 @@ export const FlightDetail = () => {
                 weight={2.5}
               />
 
-              {/* Live Plane Marker (renders only if flight is Active and coordinates exist) */}
-              {flight.flight_status === 'active' && flight.live && (
+              {/* Live Plane Marker (renders only if coordinates exist and not cancelled) */}
+              {flight.flight_status !== 'cancelled' && flight.live && (
                 <Marker
                   position={[flight.live.latitude, flight.live.longitude]}
                   icon={createPlaneIcon()}
@@ -372,8 +452,16 @@ export const FlightDetail = () => {
                   <Popup>
                     <div className="text-xs font-sans">
                       <strong>FLIGHT {flight.flight.iata}</strong><br />
-                      ALT: {flight.live.altitude} FT<br />
-                      SPD: {flight.live.speed} KTS
+                      {flight.flight_status === 'active' ? (
+                        <>
+                          ALT: {flight.live.altitude} FT<br />
+                          SPD: {flight.live.speed} KTS
+                        </>
+                      ) : (
+                        <span className="font-bold uppercase text-[10px] text-aviation-accent">
+                          {flight.flight_status === 'landed' ? 'GATE ARRIVED (STATIONARY)' : 'BOARDING / PARKED'}
+                        </span>
+                      )}
                     </div>
                   </Popup>
                 </Marker>
@@ -487,17 +575,17 @@ export const FlightDetail = () => {
                   <Clock size={16} />
                 </div>
                 <p className="text-xs font-bold text-aviation-text uppercase tracking-wider">
-                  {flight.flight_status === 'scheduled' 
-                    ? 'Radar Link Offline' 
-                    : flight.flight_status === 'landed' 
-                      ? 'Radar Session Closed' 
+                  {flight.flight_status === 'scheduled'
+                    ? 'Radar Link Offline'
+                    : flight.flight_status === 'landed'
+                      ? 'Radar Session Closed'
                       : 'Telemetry Unavailable'}
                 </p>
                 <p className="text-[10px] text-aviation-muted leading-relaxed font-medium">
-                  {flight.flight_status === 'scheduled' 
-                    ? 'Aircraft is currently scheduled at the gate. Real-time ADSB telemetry will activate upon takeoff.' 
-                    : flight.flight_status === 'landed' 
-                      ? 'The aircraft has landed and arrived at the terminal gate. Active radar logs are finalized.' 
+                  {flight.flight_status === 'scheduled'
+                    ? 'Aircraft is currently scheduled at the gate. Real-time ADSB telemetry will activate upon takeoff.'
+                    : flight.flight_status === 'landed'
+                      ? 'The aircraft has landed and arrived at the terminal gate. Active radar logs are finalized.'
                       : 'This flight is currently out of live radar coverage area or in passive tracking mode.'}
                 </p>
               </div>
