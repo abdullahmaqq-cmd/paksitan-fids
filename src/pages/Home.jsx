@@ -151,23 +151,7 @@ export const Home = () => {
     ).length;
   };
 
-  // NOTAM Advisories
-  const advisories = [
-    {
-      id: 'NOTAM-01',
-      title: 'M4 Runway Maintenance (OPIS)',
-      airport: 'ISB',
-      severity: 'warning',
-      text: 'Islamabad runway 10R/28L closed for routine instrument calibration between 02:00 UTC and 04:00 UTC. Minimal delays expected.'
-    },
-    {
-      id: 'NOTAM-02',
-      title: 'CAT-II Approach Alert (OPKC)',
-      airport: 'KHI',
-      severity: 'info',
-      text: 'Jinnah Int\'l experiencing morning low cloud decks. Approaches upgraded to ILS Cat II. Air operations normal.'
-    }
-  ];
+
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-12 space-y-10 text-aviation-text flex-grow flex flex-col justify-start">
@@ -251,7 +235,9 @@ export const Home = () => {
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+            url={theme === 'dark-mode' 
+              ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' 
+              : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'}
           />
 
           {/* Airport Beacons */}
@@ -443,34 +429,8 @@ export const Home = () => {
           </div>
         </div>
 
-        {/* Right Sidebar: NOTAM alerts and Recent Searches */}
+        {/* Right Sidebar: Recent Searches */}
         <div className="space-y-8 select-none">
-          
-          {/* NOTAM advisories */}
-          <div className="space-y-4">
-            <h2 className="text-xs font-bold font-sans tracking-wider uppercase text-aviation-muted">
-              NOTAM Notices
-            </h2>
-            <div className="space-y-4">
-              {advisories.map(adv => (
-                <div 
-                  key={adv.id}
-                  className={`p-4 rounded-lg bg-aviation-card border shadow-subtle flex gap-3 text-xs leading-normal select-none ${adv.severity === 'warning' ? 'border-amber-500/10 bg-amber-500/[0.03] text-amber-900' : 'border-aviation-border text-aviation-text'}`}
-                >
-                  <div className="flex-shrink-0 mt-0.5">
-                    <ShieldAlert size={16} className={adv.severity === 'warning' ? 'text-amber-500' : 'text-aviation-accent'} />
-                  </div>
-                  <div className="space-y-1.5 min-w-0">
-                    <h3 className="font-semibold text-xs truncate">{adv.title}</h3>
-                    <p className="text-[11px] text-aviation-muted leading-relaxed select-text">{adv.text}</p>
-                    <span className="inline-block text-[9px] bg-aviation-bg text-aviation-accent font-semibold px-2 py-0.5 rounded-sm border border-aviation-border mt-1">
-                      STATION: {adv.airport}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
 
           {/* Recent Searches */}
           {recentSearches.length > 0 && (

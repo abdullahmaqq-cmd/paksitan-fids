@@ -194,19 +194,12 @@ export const AppLayout = ({ isDemoMode }) => {
           
           <div className="flex items-center gap-4 text-[10px] tracking-wider font-semibold">
             <a 
-              href="https://github.com" 
+              href="https://github.com/abdullahmaqq-cmd/paksitan-fids" 
               target="_blank" 
               rel="noopener noreferrer" 
               className="hover:text-aviation-accent transition-colors duration-150 underline decoration-aviation-border hover:decoration-aviation-accent"
             >
               GITHUB REPO
-            </a>
-            <span className="text-aviation-border">|</span>
-            <a 
-              href="#" 
-              className="hover:text-aviation-accent transition-colors duration-150 font-bold uppercase tracking-wider"
-            >
-              DEVELOPER PORTFOLIO
             </a>
           </div>
         </div>

@@ -15,9 +15,7 @@ export const SettingsProvider = ({ children }) => {
   // Load preferences from localStorage or fallback to defaults with migration support
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem('av_theme');
-    if (saved === 'cockpit') return 'cloud-white';
-    if (saved === 'radar') return 'terminal-light';
-    if (saved === 'day') return 'morning-flight';
+    if (saved === 'cockpit' || saved === 'radar' || saved === 'day' || saved === 'terminal-light' || saved === 'morning-flight') return 'cloud-white';
     return saved || 'cloud-white';
   });
   const [density, setDensity] = useState(() => localStorage.getItem('av_density') || 'comfortable');
@@ -61,6 +59,7 @@ export const SettingsProvider = ({ children }) => {
       'theme-cloud-white', 
       'theme-terminal-light', 
       'theme-morning-flight',
+      'theme-dark-mode',
       'theme-cockpit', 
       'theme-radar', 
       'theme-day'

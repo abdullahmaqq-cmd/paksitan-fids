@@ -83,38 +83,21 @@ export const Settings = () => {
                     <span className="text-[10px] text-aviation-muted mt-0.5">Vibrant blue accent</span>
                   </button>
 
-                  {/* Terminal Light Theme */}
+                  {/* Dark Mode Theme */}
                   <button
                     type="button"
-                    onClick={() => handleThemeChange('terminal-light')}
+                    onClick={() => handleThemeChange('dark-mode')}
                     className={`flex flex-col items-center justify-center p-4 border rounded-lg cursor-pointer transition-all ${
-                      theme === 'terminal-light' 
+                      theme === 'dark-mode' 
                         ? 'border-aviation-accent bg-aviation-accent-subtle/20 shadow-sm' 
                         : 'border-aviation-border hover:border-aviation-accent/25 hover:bg-aviation-bg/30'
                     }`}
                   >
-                    <div className="w-12 h-6 rounded bg-[#fafafa] border border-black/5 mb-2.5 flex items-center justify-center shadow-xs">
-                      <div className="w-4 h-4 rounded-full bg-[#1d1d1f]"></div>
+                    <div className="w-12 h-6 rounded bg-[#0b0f19] border border-white/5 mb-2.5 flex items-center justify-center shadow-xs">
+                      <div className="w-4 h-4 rounded-full bg-[#3b82f6]"></div>
                     </div>
-                    <span className="text-xs font-bold">Terminal Light</span>
-                    <span className="text-[10px] text-aviation-muted mt-0.5">Sleek slate monochrome</span>
-                  </button>
-
-                  {/* Morning Flight Theme */}
-                  <button
-                    type="button"
-                    onClick={() => handleThemeChange('morning-flight')}
-                    className={`flex flex-col items-center justify-center p-4 border rounded-lg cursor-pointer transition-all ${
-                      theme === 'morning-flight' 
-                        ? 'border-aviation-accent bg-aviation-accent-subtle/20 shadow-sm' 
-                        : 'border-aviation-border hover:border-aviation-accent/25 hover:bg-aviation-bg/30'
-                    }`}
-                  >
-                    <div className="w-12 h-6 rounded bg-[#fbfaf7] border border-black/5 mb-2.5 flex items-center justify-center shadow-xs">
-                      <div className="w-4 h-4 rounded-full bg-[#b8860b]"></div>
-                    </div>
-                    <span className="text-xs font-bold">Morning Flight</span>
-                    <span className="text-[10px] text-aviation-muted mt-0.5">Bronze on dawn cream</span>
+                    <span className="text-xs font-bold">Dark Mode</span>
+                    <span className="text-[10px] text-aviation-muted mt-0.5">Deep slate & blue neon</span>
                   </button>
 
                 </div>
